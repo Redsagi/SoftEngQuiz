@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SE2 Quiz — Problem Solver Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-dimmer: #475569;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND GRID ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(59,130,246,.07); top: -200px; left: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(139,92,246,.06); bottom: -150px; right: -100px; }
+
+  /* ── SCREENS ── */
+  .screen { position: relative; z-index: 1; display: none; }
+  .screen.active { display: flex; }
+
+  /* ═══════════════════════════════════════
+     LANDING SCREEN
+  ═══════════════════════════════════════ */
+  #landing {
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .landing-header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp .6s ease both;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,.12);
+    border: 1px solid rgba(59,130,246,.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 24px;
+  }
+
+  .landing-title {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    margin-bottom: 16px;
+  }
+
+  .landing-title .hi { color: var(--text-dim); font-size: .6em; font-weight: 400; display: block; margin-bottom: 4px; }
+  .landing-title .main { color: var(--text); }
+  .landing-title .accent { color: var(--accent); }
+
+  .landing-sub {
+    color: var(--text-dim);
+    font-size: 16px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Module selector grid */
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 860px;
+    margin-bottom: 32px;
+    animation: fadeUp .6s .15s ease both;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .module-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--card-color, var(--accent));
+    opacity: 0;
+    transition: opacity .2s;
+    border-radius: 12px;
+  }
+
+  .module-card.selected {
+    border-color: var(--card-color, var(--accent));
+    box-shadow: 0 0 0 1px var(--card-color, var(--accent)), 0 0 20px rgba(59,130,246,.15);
+  }
+
+  .module-card.selected::before { opacity: .08; }
+
+  .module-card:hover:not(.selected) { border-color: rgba(255,255,255,.12); transform: translateY(-1px); }
+
+  .module-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .module-num {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+  }
+
+  .module-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+
+  .module-card.selected .module-check {
+    background: var(--card-color, var(--accent));
+    border-color: var(--card-color, var(--accent));
+  }
+
+  .module-check svg { opacity: 0; transition: opacity .15s; }
+  .module-card.selected .module-check svg { opacity: 1; }
+
+  .module-name {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+    position: relative;
+  }
+
+  .module-q-count {
+    font-size: 11px;
+    color: var(--text-dimmer);
+    margin-top: 4px;
+    position: relative;
+  }
+
+  .select-all-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    animation: fadeUp .6s .2s ease both;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+
+  .start-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp .6s .25s ease both;
+  }
+
+  .btn-start {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 12px;
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 24px rgba(59,130,246,.35);
+  }
+  .btn-start:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(59,130,246,.4); }
+  .btn-start:active { transform: translateY(0); }
+  .btn-start:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  .start-note { font-size: 13px; color: var(--text-dimmer); }
+
+  /* ═══════════════════════════════════════
+     QUIZ SCREEN
+  ═══════════════════════════════════════ */
+  #quiz {
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 60px;
+  }
+
+  /* Top bar */
+  .quiz-topbar {
+    width: 100%;
+    max-width: 760px;
+    padding: 20px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .quiz-module-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(59,130,246,.12);
+    color: var(--accent2);
+    border: 1px solid rgba(59,130,246,.2);
+  }
+
+  .quiz-counter {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  .quiz-counter span { color: var(--text); }
+
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .score-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  /* Progress bar */
+  .progress-track {
+    width: 100%;
+    max-width: 760px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Question card */
+  .question-card {
+    width: 100%;
+    max-width: 760px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 40px;
+    margin-bottom: 20px;
+    animation: fadeUp .35s ease both;
+  }
+
+  .question-type-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-family: var(--font-head);
+    font-size: clamp(17px, 2.5vw, 22px);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  /* Options */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all .18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-dim);
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .18s;
+  }
+
+  .option:hover:not(.locked) {
+    border-color: rgba(59,130,246,.4);
+    color: var(--text);
+    transform: translateX(3px);
+  }
+
+  .option.selected { border-color: var(--accent); color: var(--text); }
+  .option.selected::before { background: var(--accent); opacity: .07; }
+
+  .option.correct { border-color: var(--green) !important; color: var(--text) !important; }
+  .option.correct::before { background: var(--green); opacity: .1; }
+
+  .option.wrong { border-color: var(--red) !important; color: var(--text-dim) !important; opacity: .7; }
+  .option.wrong::before { background: var(--red); opacity: .07; }
+
+  .option.show-correct { border-color: var(--green); color: var(--text); }
+  .option.show-correct::before { background: var(--green); opacity: .07; }
+
+  .option-letter {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all .18s;
+    position: relative;
+  }
+
+  .option.selected .option-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .option.correct .option-letter { background: var(--green); border-color: var(--green); color: #fff; }
+  .option.wrong .option-letter { background: var(--red); border-color: var(--red); color: #fff; }
+  .option.show-correct .option-letter { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .option-text { padding-top: 3px; position: relative; }
+
+  /* Explanation */
+  .explanation {
+    display: none;
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border-left: 3px solid var(--green);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    animation: fadeUp .25s ease;
+  }
+
+  .explanation.wrong-exp { border-left-color: var(--red); }
+  .explanation.visible { display: block; }
+
+  .explanation strong { color: var(--text); font-weight: 500; }
+
+  /* Next button */
+  .btn-next {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin: 4px auto 0;
+  }
+
+  .btn-next:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+  .btn-next.visible { display: flex; }
+
+  /* ═══════════════════════════════════════
+     RESULTS SCREEN
+  ═══════════════════════════════════════ */
+  #results {
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 80px;
+    gap: 0;
+  }
+
+  .results-header {
+    text-align: center;
+    max-width: 600px;
+    margin-bottom: 40px;
+    animation: fadeUp .5s ease both;
+  }
+
+  .grade-ring {
+    width: 140px; height: 140px;
+    position: relative;
+    margin: 0 auto 24px;
+  }
+
+  .grade-ring svg { transform: rotate(-90deg); }
+
+  .grade-ring .ring-bg { stroke: var(--border); fill: none; stroke-width: 8; }
+  .grade-ring .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
+
+  .grade-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grade-pct {
+    font-family: var(--font-head);
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .grade-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-top: 2px;
+  }
+
+  .results-title {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .results-subtitle {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    animation: fadeUp .5s .1s ease both;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .stat-box {
+    flex: 1;
+    min-width: 120px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--text-dimmer); }
+
+  /* Module breakdown */
+  .breakdown {
+    width: 100%;
+    max-width: 760px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    animation: fadeUp .5s .2s ease both;
+  }
+
+  .breakdown-title {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-dimmer);
+    margin-bottom: 20px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .breakdown-mod {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dimmer);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .breakdown-name {
+    font-size: 13px;
+    color: var(--text-dim);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .breakdown-bar-track {
+    width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .breakdown-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width 1s ease;
+  }
+
+  .breakdown-score {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    width: 44px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Results actions */
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp .5s .3s ease both;
+  }
+
+  .btn-action {
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    border: 1.5px solid transparent;
+  }
+
+  .btn-action.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 20px rgba(59,130,246,.3); }
+  .btn-action.primary:hover { background: #2563eb; transform: translateY(-2px); }
+  .btn-action.secondary { background: var(--surface); border-color: var(--border); color: var(--text-dim); }
+  .btn-action.secondary:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(.9); opacity: 0; }
+    70% { transform: scale(1.02); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .pop { animation: popIn .3s ease both; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
+    color: var(--text);
+    z-index: 999;
+    transition: transform .3s ease, opacity .3s ease;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .question-card { padding: 24px 20px; }
+    .breakdown { padding: 20px 16px; }
+    .breakdown-bar-track { width: 70px; }
+    .breakdown-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- ═══════════════════════════ LANDING ═══════════════════════════ -->
+<div id="landing" class="screen active">
+  <div class="landing-header">
+    <div class="badge">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+      Software Engineering 2
+    </div>
+    <h1 class="landing-title">
+      <span class="hi">Can you actually solve it?</span>
+      <span class="main">SE2 <span class="accent">Quiz</span></span>
+    </h1>
+    <p class="landing-sub">45 questions across 9 modules. Pick what you want to test, then prove you understand it — not just memorized it.</p>
+  </div>
+
+  <div class="select-all-row">
+    <button class="btn-ghost" onclick="selectAll()">Select All</button>
+    <button class="btn-ghost" onclick="selectNone()">Clear</button>
+  </div>
+
+  <div class="module-grid" id="moduleGrid"></div>
+
+  <div class="start-row">
+    <button class="btn-start" id="startBtn" onclick="startQuiz()" disabled>
+      Start Quiz
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+    <p class="start-note" id="startNote">Select at least one module to begin</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ QUIZ ═══════════════════════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-topbar">
+    <div class="quiz-meta">
+      <div class="quiz-module-tag" id="quizModuleTag">Module 1</div>
+      <div class="quiz-counter">Question <span id="qNum">1</span> / <span id="qTotal">1</span></div>
+    </div>
+    <div class="score-pill">
+      <div class="dot"></div>
+      <span id="scorePill">0 / 0</span>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="question-card" id="questionCard">
+    <div class="question-type-tag" id="qTypeTag">Multiple Choice</div>
+    <div class="question-text" id="qText"></div>
+    <div class="options-list" id="optionsList"></div>
+    <div class="explanation" id="explanation"></div>
+  </div>
+
+  <button class="btn-next" id="nextBtn" onclick="nextQuestion()">
+    Next Question
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </button>
+</div>
+
+<!-- ═══════════════════════════ RESULTS ═══════════════════════════ -->
+<div id="results" class="screen">
+  <div class="results-header">
+    <div class="grade-ring">
+      <svg viewBox="0 0 100 100" width="140" height="140">
+        <circle class="ring-bg" cx="50" cy="50" r="42"/>
+        <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"/>
+      </svg>
+      <div class="grade-center">
+        <div class="grade-pct" id="gradePct">0%</div>
+        <div class="grade-label" id="gradeLabel">Score</div>
+      </div>
+    </div>
+    <h2 class="results-title" id="resultsTitle">Results</h2>
+    <p class="results-subtitle" id="resultsSub"></p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statCorrect" style="color:var(--green)">0</div>
+      <div class="stat-label">Correct</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statWrong" style="color:var(--red)">0</div>
+      <div class="stat-label">Wrong</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statStreak" style="color:var(--gold)">0</div>
+      <div class="stat-label">Best Streak</div>
+    </div>
+  </div>
+
+  <div class="breakdown">
+    <div class="breakdown-title">Performance by Module</div>
+    <div id="breakdownList"></div>
+  </div>
+
+  <div class="results-actions">
+    <button class="btn-action primary" onclick="retakeQuiz()">Retake Same</button>
+    <button class="btn-action secondary" onclick="backToMenu()">Change Modules</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// QUESTION BANK
+// ═══════════════════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  // ── MODULE 1 ──────────────────────────────────────────
+  { m:1, q:"Which word best distinguishes software engineering from ordinary programming?", opts:["Creative","Systematic","Innovative","Individual"], ans:1, exp:"Software Engineering is defined as a <strong>systematic</strong>, disciplined, and quantifiable approach — it's engineering rigor applied to software, not just writing code." },
+  { m:1, q:"A company builds payroll software and sells it to any business that wants it. What product type is this?", opts:["Customized product","Embedded system","Generic product","Domain-specific product"], ans:2, exp:"<strong>Generic products</strong> are stand-alone systems marketed and sold to any customer. The developer controls the specification. Contrast with customized products built for a specific client." },
+  { m:1, q:"For most software systems, which lifecycle stage consumes the MOST cost over time?", opts:["Requirements specification","Development and coding","Testing and QA","Maintenance"], ans:3, exp:"Surveys show <strong>40-70% of total lifecycle cost is maintenance</strong>. Maintenance costs can be several times the original development cost, especially for long-lived systems." },
+  { m:1, q:"A contractor builds air traffic control software exclusively for one national airport authority. The authority can dictate all feature changes. This is a:", opts:["Generic product","Platform product","Customized product","Open-source product"], ans:2, exp:"<strong>Customized products</strong> are commissioned by a specific customer who owns the specification. The customer decides what changes are made." },
+  { m:1, q:"Which SE layer is described as 'the glue that holds the technology layers together'?", opts:["Quality Focus","Tools","Methods","Process"], ans:3, exp:"<strong>Process</strong> is the foundation layer that enables rational and timely development. It forms the basis for management control and establishes context for applying technical methods." },
+  { m:1, q:"A software engineer gets offered cash to install spyware on a client's machine. Refusing is primarily about which ethical area?", opts:["Competence","Computer misuse","Intellectual property rights","Confidentiality"], ans:1, exp:"<strong>Computer misuse</strong> covers using technical skills to misuse others' computers — from trivial violations up to serious acts like distributing malware or installing spyware." },
+  { m:1, q:"Under the ACM/IEEE Code of Ethics, Principle 1 (PUBLIC) requires engineers to:", opts:["Maintain independence in professional judgment","Act consistently with the public interest","Be fair and supportive of colleagues","Participate in lifelong learning"], ans:1, exp:"Principle 1 — <strong>PUBLIC</strong> — requires software engineers to act consistently with the public interest above all other considerations." },
+  { m:1, q:"McCall's Quality Model addresses which dimension of software quality?", opts:["Quality of the process","Quality of the product","Quality in the business environment","Quality of the team"], ans:1, exp:"McCall's Quality Model is used to evaluate <strong>quality of the product</strong> by relating user-visible (external) characteristics to developer-visible (internal) characteristics." },
+
+  // ── MODULE 2 ──────────────────────────────────────────
+  { m:2, q:"In the Waterfall model, what is the MOST significant weakness?", opts:["It produces too many documents","It requires user involvement at every stage","Late error discovery — problems found only after the previous phase is complete","It cannot be used for large projects"], ans:2, exp:"Waterfall's biggest problem is that each phase must complete before the next begins. <strong>Errors discovered late are very expensive to fix</strong>, especially requirements misunderstandings." },
+  { m:2, q:"Which process model interleaves specification, development, and validation?", opts:["Waterfall model","Incremental development","Formal transformation","Component-based engineering"], ans:1, exp:"<strong>Incremental development</strong> interleaves all three activities. This allows early delivery of partial systems and easier accommodation of changing requirements." },
+  { m:2, q:"A DFD shows how data moves through a system. What does it NOT show?", opts:["Where data comes from","Where data goes","The timing and sequence of processes","What kinds of data are processed"], ans:2, exp:"A DFD explicitly <strong>does NOT show timing, sequence, or whether processes run in parallel</strong>. It's a logical model showing data flow, not process order." },
+  { m:2, q:"When creating a DFD, what must a child diagram maintain with its parent?", opts:["The same number of processes","Identical data store names","Matching input and output data flows (balancing)","The same notation symbols"], ans:2, exp:"<strong>Balancing</strong> is the rule that ensures input and output data flows on a parent DFD are maintained on its child DFD. This ensures consistency across levels." },
+  { m:2, q:"In OOP, which analogy correctly maps objects to language?", opts:["Objects = verbs, attributes = adjectives, methods = nouns","Objects = nouns, attributes = adjectives, methods = verbs","Objects = adjectives, attributes = nouns, methods = verbs","Objects = verbs, attributes = nouns, methods = adjectives"], ans:1, exp:"In OOP: <strong>Objects ≈ nouns</strong> (things that exist), <strong>attributes ≈ adjectives</strong> (describe the object), <strong>methods ≈ verbs</strong> (things the object can do)." },
+  { m:2, q:"A Use Case diagram emphasizes:", opts:["How the system does something","What the system does from an external observer's standpoint","The internal component structure","The timing of message exchanges"], ans:1, exp:"<strong>Use case diagrams show what a system does, not how</strong>. They describe system behavior from the standpoint of external actors (users or other systems)." },
+  { m:2, q:"Which UML diagram is BEST for showing the sequence of messages exchanged between objects during a specific scenario?", opts:["Class diagram","Activity diagram","State diagram","Sequence diagram"], ans:3, exp:"<strong>Sequence diagrams</strong> model the flow of messages between objects over time. They're the most popular UML artifact for dynamic modeling of specific interaction scenarios." },
+
+  // ── MODULE 3 ──────────────────────────────────────────
+  { m:3, q:"A requirement states: 'The system shall respond to all queries within 2 seconds.' This is a:", opts:["Functional requirement","Domain requirement","Non-functional requirement","User requirement"], ans:2, exp:"This is a <strong>non-functional requirement</strong> — it's a constraint on system performance (timing), not a description of what the system does. NFRs often apply to the system as a whole." },
+  { m:3, q:"Which requirement validation criterion does 'The system shall be user-friendly' FAIL?", opts:["Validity","Consistency","Completeness","Verifiability"], ans:3, exp:"'User-friendly' fails <strong>verifiability</strong> — there's no way to test whether the requirement has been met. Requirements must be specific enough to be objectively checked." },
+  { m:3, q:"Why are non-functional requirements sometimes considered MORE critical than functional requirements?", opts:["They are harder to document","If NFRs are not met, the system may be completely useless even if functional","They cost more to implement","They require more testing effort"], ans:1, exp:"A system can be functionally correct but <strong>completely useless if it's too slow, insecure, or unreliable</strong>. NFRs define the operating constraints that determine whether the system is acceptable." },
+  { m:3, q:"Fixing a requirements error after software delivery costs approximately how much more than fixing it during specification?", opts:["5 times more","20 times more","100 times more","Same cost"], ans:2, exp:"Requirements errors fixed <strong>after delivery cost up to 100 times more</strong> than fixing them during the specification phase. This is the core argument for thorough requirements engineering." },
+  { m:3, q:"In Model-Driven Engineering (MDE), what is the correct model hierarchy?", opts:["PSM → PIM → CIM","CIM → PIM → PSM","PIM → CIM → PSM","PSM → CIM → PIM"], ans:1, exp:"The MDE hierarchy is <strong>CIM (domain) → PIM (platform-independent) → PSM (platform-specific)</strong>. Each level adds more implementation detail. Code is generated from PSM." },
+  { m:3, q:"Requirements management is needed because:", opts:["Requirements never change once written","New requirements emerge during development and after deployment","Customers always know exactly what they want","Requirements are always correct on first attempt"], ans:1, exp:"<strong>Requirements change throughout a project's lifetime</strong>. New requirements emerge as systems are developed and after deployment. Requirements management provides formal processes to handle these changes." },
+  { m:3, q:"A behavioral model driven by events with a finite number of states is called a:", opts:["Data-flow model","Use-case model","State machine model","Structural model"], ans:2, exp:"<strong>State machine models</strong> (statecharts) show system states as nodes and events as transitions between states. They model event-driven behavior and are part of UML's behavioral diagrams." },
+
+  // ── MODULE 4 ──────────────────────────────────────────
+  { m:4, q:"An organization stores all shared data in a central database that multiple subsystems access. This is the:", opts:["Client-server pattern","Layered pattern","Repository (Blackboard) pattern","Pipe-and-filter pattern"], ans:2, exp:"The <strong>repository (blackboard) pattern</strong> uses a central shared data store. When large amounts of data need to be shared among subsystems, this is the most efficient mechanism." },
+  { m:4, q:"For a system requiring HIGH security, which architectural approach is recommended?", opts:["Use fine-grain, replaceable components","Use a layered architecture with critical assets in inner layers","Localize critical operations and minimize communications","Include redundant components for fault tolerance"], ans:1, exp:"For security, <strong>layered architecture places critical assets in inner layers</strong>. Outer layers act as security barriers. Think bank vault — the most sensitive data is deepest inside." },
+  { m:4, q:"A design pattern's 'consequences' section describes:", opts:["The pattern's name and intent","The problem it solves","Results and trade-offs of applying the pattern","How to implement it in code"], ans:2, exp:"The <strong>consequences</strong> section describes the results and trade-offs of applying the pattern — what you gain and what you give up. This helps decide when to use it." },
+  { m:4, q:"The pipe-and-filter architectural pattern is LEAST suitable for:", opts:["Batch data processing systems","Compiler design","Interactive real-time systems","UNIX shell scripting"], ans:2, exp:"Pipe-and-filter involves sequential data transformations. This is <strong>not suitable for interactive systems</strong> because users expect immediate feedback, but the sequential pipeline introduces delays." },
+  { m:4, q:"Configuration management aims to support the system integration process by:", opts:["Automatically writing code","Allowing developers to access code/documents in a controlled way, track changes, and build systems","Managing customer requirements","Designing the system architecture"], ans:1, exp:"<strong>Configuration management</strong> supports teams so all developers can access project code/documents in a controlled way, find out what changed, and compile/link components to create a system." },
+  { m:4, q:"The 'host-target' development concept refers to:", opts:["Using two different programming languages","Developing software on one machine (host) but running it on another (target)","Testing on the client's hardware","Having two separate teams — one for each platform"], ans:1, exp:"<strong>Host-target development</strong> means you build software on a development machine (host) but it executes on a different machine (target). The platforms may have different architectures and installed software." },
+
+  // ── MODULE 5 ──────────────────────────────────────────
+  { m:5, q:"Verification asks 'Are we building the product right?' while Validation asks:", opts:["'Are we building the right product?'","'Is the code well-formatted?'","'Does the team follow the process?'","'Is the architecture correct?'"], ans:0, exp:"<strong>Verification</strong> confirms the product matches its specification. <strong>Validation</strong> confirms the specification matches what the customer actually needs. Both are essential but distinct." },
+  { m:5, q:"Unit testing is always:", opts:["Black-box oriented","Grey-box oriented","White-box oriented","Regression-based"], ans:2, exp:"Unit testing is always <strong>white-box oriented</strong> — the tester knows the internal structure and tests specific control paths within the module. It uses detail design descriptions as a guide." },
+  { m:5, q:"In unit testing, what is a 'stub'?", opts:["A test case that fails","A dummy subprogram that replaces a module being called by the unit under test","The main driver program","An automated test runner"], ans:1, exp:"A <strong>stub</strong> is a dummy subprogram that replaces subordinate modules (modules called BY the unit being tested). It simulates the called module with minimal data manipulation." },
+  { m:5, q:"In bottom-up integration testing, what replaces stubs?", opts:["Actual modules from the top down","Drivers — control programs for testing lower-level clusters","Mock objects","Interface simulators"], ans:1, exp:"Bottom-up testing uses <strong>drivers</strong> (control programs) to coordinate test input/output for lower-level module clusters. Drivers replace the top-level control that would normally call these modules." },
+  { m:5, q:"Alpha testing differs from Beta testing in that:", opts:["Alpha uses black-box techniques; beta uses white-box","Alpha is at the developer's site, supervised; beta is at the customer's site in a live environment","Alpha is performed by QA teams; beta by developers","Alpha tests all modules; beta tests only new features"], ans:1, exp:"<strong>Alpha testing</strong>: developer's site, developer supervises, controlled environment. <strong>Beta testing</strong>: customer's site, developer absent, live (real) environment." },
+  { m:5, q:"Stress testing is designed to:", opts:["Measure normal operation performance","Confront programs with abnormal situations demanding unusual quantities of resources","Test the user interface for usability","Verify that security mechanisms work"], ans:1, exp:"<strong>Stress testing</strong> pushes the system beyond normal limits — unusual quantity, frequency, or volume — to find breaking points. A variant, sensitivity testing, looks for unstable data combinations within valid inputs." },
+  { m:5, q:"A regression test is:", opts:["A test of requirements coverage","A test to make sure changes to one part haven't broken previously passing parts","A performance benchmark test","A test run before any code is written"], ans:1, exp:"<strong>Regression testing</strong> re-executes previous test cases after changes to ensure nothing that was working has been broken. It's essential after any modification to the codebase." },
+  { m:5, q:"In the testing spiral, which type of testing is conducted LAST?", opts:["Unit testing","Integration testing","Validation testing","System testing"], ans:3, exp:"Testing moves outward: Unit → Integration → Validation → <strong>System testing</strong>. System testing is the outermost ring where software is tested as part of the complete computer-based system including hardware." },
+
+  // ── MODULE 6 ──────────────────────────────────────────
+  { m:6, q:"In SOA, WSDL defines all EXCEPT:", opts:["What operations the service supports","How the service is accessed","Who is currently using the service","Where the service is located"], ans:2, exp:"WSDL defines <strong>what operations, how to access (binding), and where the service is located (URI)</strong>. It does NOT track runtime usage or who is consuming the service at any given time." },
+  { m:6, q:"Orchestration (WS-BPEL) vs. Choreography (WS-CDL): Which has a single controlling service?", opts:["Choreography","Orchestration","Both have a single controller","Neither — they're peer-to-peer"], ans:1, exp:"<strong>Orchestration</strong> has a single director (orchestrator) that controls when and how other services are called — like a conductor. Choreography defines interactions between equal peers — like a dance." },
+  { m:6, q:"The 'big-bang' integration technique is criticized because:", opts:["It takes too long","It is not appropriate for fast detection of faults; faults should be verified progressively","It requires too many developers","It cannot be used in SOA environments"], ans:1, exp:"<strong>Big-bang integration tests everything at once</strong>, making it hard to isolate where faults originate. Progressive integration (interface by interface) finds faults much faster and more precisely." },
+  { m:6, q:"To expose legacy system functionality as a web service, the final step is to:", opts:["Delete the legacy code","Identify reusable blocks","Wrap the extracted code with a WSDL interface","Evaluate reusability metrics"], ans:2, exp:"The 4 steps are: Identify → Evaluate → Extract → <strong>Wrap with WSDL</strong>. The WSDL wrapper creates the service interface that external clients use to access the legacy functionality." },
+
+  // ── MODULE 7 ──────────────────────────────────────────
+  { m:7, q:"A company's ISP upgrades its PHP version. The company must update their PHP scripts to work in the new environment. This is:", opts:["Corrective maintenance","Preventive maintenance","Adaptive maintenance","Perfective maintenance"], ans:2, exp:"<strong>Adaptive maintenance</strong> involves changes needed to cope with changes in the operating environment. The software's functionality doesn't change — it just needs to keep working in the new environment." },
+  { m:7, q:"A developer renames confusing variable names to improve readability — no functionality changes. This is:", opts:["Corrective maintenance","Preventive maintenance","Adaptive maintenance","Perfective maintenance"], ans:1, exp:"<strong>Preventive maintenance</strong> (also called refactoring in this context) improves the maintainability of the software without changing its functionality, reducing the potential for future failures." },
+  { m:7, q:"Users request that the app get a dark mode. Adding this new feature is:", opts:["Corrective maintenance","Preventive maintenance","Adaptive maintenance","Perfective maintenance"], ans:3, exp:"<strong>Perfective maintenance</strong> adds new features or capabilities in response to changed requirements. Dark mode is a new feature — it enhances the software to meet new user needs." },
+  { m:7, q:"Refactoring is specifically defined as:", opts:["Adding new features without breaking old ones","Changing internal code structure without modifying external functional behavior","Fixing bugs discovered after release","Updating code to work with new operating systems"], ans:1, exp:"<strong>Refactoring</strong> changes internal structure only — the external behavior remains identical. It addresses software entropy (gradual structural decay) and makes code easier to understand and modify." },
+  { m:7, q:"What percentage of maintenance effort is typically spent just UNDERSTANDING the existing system?", opts:["10%","25%","50%","75%"], ans:2, exp:"Approximately <strong>50% of total maintenance effort is spent understanding the program</strong> to be changed — before any actual changes are made. This is why documentation and code quality matter so much." },
+  { m:7, q:"Which of the following is an indicator of system decay?", opts:["Fast response times","Regular deployments","Very large, monolithic components","Clear documentation"], ans:2, exp:"<strong>Very large components</strong> are a classic indicator of system decay. Others include: frequent failures, overly complex structure, running in emulation mode, excessive resource requirements, and high personnel turnover." },
+
+  // ── MODULE 8 ──────────────────────────────────────────
+  { m:8, q:"Horizontal reuse refers to:", opts:["Reuse within a single domain family of systems","Components used across a wide variety of different application types","Reusing architectural layers only","Reuse that goes from code up to system level"], ans:1, exp:"<strong>Horizontal reuse</strong> means components that work across many different kinds of applications (e.g., a logging framework). <strong>Vertical reuse</strong> is domain-specific (e.g., a banking transaction engine)." },
+  { m:8, q:"Component-Based Software Engineering (CBSE) emerged because:", opts:["Object-oriented development was too new","Single OO classes were too detailed and specific to support effective reuse","CBSE was mandated by IEEE standards","Functional programming failed"], ans:1, exp:"<strong>CBSE emerged from the failure of OOP alone</strong> to provide effective reuse. Individual object classes are too specific. Components are more abstract, larger-grained, stand-alone service providers." },
+  { m:8, q:"A component's 'requires interface' defines:", opts:["The services the component offers to others","The services that MUST be available for the component to function as specified","The component's implementation details","The component's performance specifications"], ans:1, exp:"The <strong>requires interface</strong> specifies what external services a component depends on. The <strong>provides interface</strong> specifies what services the component offers. Both are published for integration." },
+  { m:8, q:"The reusability enhancement process includes all EXCEPT:", opts:["Name generalization","Operation generalization","Architecture generalization","Exception generalization"], ans:2, exp:"The reusability enhancement steps are: <strong>Name generalization, Operation generalization, Exception generalization, and Component certification</strong>. There is no 'architecture generalization' step in this process." },
+
+  // ── MODULE 9 ──────────────────────────────────────────
+  { m:9, q:"What distinguishes a risk from a constraint?", opts:["Risks have probability; constraints always occur (100% probability)","Constraints are technical; risks are organizational","Risks are documented; constraints are assumed","There is no meaningful distinction"], ans:0, exp:"A <strong>constraint</strong> is certain to occur (100% probability). A <strong>risk</strong> involves uncertainty — it MAY or MAY NOT happen. This distinction matters because constraints require definite planning; risks require probability-weighted responses." },
+  { m:9, q:"A proactive risk strategy differs from a reactive one because:", opts:["Proactive uses more resources","Proactive identifies and plans for risks before they occur; reactive waits until risks become problems","Reactive is more systematic","Proactive only addresses known risks"], ans:1, exp:"<strong>Proactive strategies</strong> begin long before problems arise — risks are identified, prioritized, and plans built to avoid or minimize them. <strong>Reactive (fire fighting)</strong> sets aside resources but waits until the risk becomes an actual problem." },
+  { m:9, q:"In the risk management process, risk ANALYSIS involves:", opts:["Drawing up plans to avoid or minimize risks","Identifying all possible project risks","Assessing probability and seriousness of each identified risk","Monitoring risks throughout the project"], ans:2, exp:"<strong>Risk analysis</strong> assesses the probability (very low → very high) and effects (catastrophic → insignificant) of each risk. This comes AFTER identification and BEFORE planning." },
+  { m:9, q:"In RMMM, what is 'Risk Management' (the third M)?", opts:["Proactive planning to avoid risks","Ongoing tracking to see if risks are materializing","Contingency planning — actions taken when mitigation has failed and risk becomes real","Identifying all possible risks at project start"], ans:2, exp:"In RMMM: <strong>Mitigation</strong> = avoid/reduce before it happens. <strong>Monitoring</strong> = track during project. <strong>Management</strong> = contingency plan activated when mitigation failed and the risk is now a real problem." },
+  { m:9, q:"A risk is classified as 'HIGH probability + CATASTROPHIC effect'. What does this mean for planning?", opts:["It can be safely ignored since it's unlikely","Monitor only — no immediate action needed","It requires immediate, high-priority mitigation planning","Address after the project starts, not before"], ans:2, exp:"<strong>High probability + Catastrophic effect</strong> = highest priority risk. This combination demands immediate and thorough mitigation planning, potentially including contingency plans and redundant safeguards." },
+  { m:9, q:"A Risk Information Sheet (RIS) would NOT typically include:", opts:["Risk ID and description","Probability and impact assessment","The team's full salary information","Assigned staff member and status"], ans:2, exp:"A <strong>Risk Information Sheet</strong> contains: risk ID, date, probability, impact, description, refinement, mitigation/monitoring details, contingency plan, trigger, status, originator, and assigned staff. It does NOT include salary information." },
+];
+
+// ── MODULE METADATA ──────────────────────────────────────────
+const MODULES = [
+  { id:1, name:"Intro to Software Engineering", color:"#3b82f6" },
+  { id:2, name:"Software Processes & Design", color:"#8b5cf6" },
+  { id:3, name:"Requirements Engineering", color:"#06b6d4" },
+  { id:4, name:"Architectural Design", color:"#10b981" },
+  { id:5, name:"Construction, Quality & Testing", color:"#f59e0b" },
+  { id:6, name:"System Integration & SOA", color:"#ef4444" },
+  { id:7, name:"Software Maintenance", color:"#ec4899" },
+  { id:8, name:"Software Reusability", color:"#f97316" },
+  { id:9, name:"Risk Management", color:"#14b8a6" },
+];
+
+// ═══════════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════════
+let selectedModules = new Set();
+let quizQuestions = [];
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+let bestStreak = 0;
+let currentStreak = 0;
+let moduleScores = {};
+
+// ═══════════════════════════════════════════════════════════
+// LANDING
+// ═══════════════════════════════════════════════════════════
+function initLanding() {
+  const grid = document.getElementById('moduleGrid');
+  grid.innerHTML = '';
+  MODULES.forEach(mod => {
+    const count = ALL_QUESTIONS.filter(q => q.m === mod.id).length;
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.id = `mc-${mod.id}`;
+    card.style.setProperty('--card-color', mod.color);
+    card.innerHTML = `
+      <div class="module-card-top">
+        <span class="module-num">Module ${mod.id}</span>
+        <div class="module-check">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
+        </div>
+      </div>
+      <div class="module-name">${mod.name}</div>
+      <div class="module-q-count">${count} question${count !== 1 ? 's' : ''}</div>
+    `;
+    card.addEventListener('click', () => toggleModule(mod.id));
+    grid.appendChild(card);
+  });
+}
+
+function toggleModule(id) {
+  if (selectedModules.has(id)) selectedModules.delete(id);
+  else selectedModules.add(id);
+  updateModuleCards();
+}
+
+function updateModuleCards() {
+  MODULES.forEach(mod => {
+    const card = document.getElementById(`mc-${mod.id}`);
+    if (selectedModules.has(mod.id)) card.classList.add('selected');
+    else card.classList.remove('selected');
+  });
+  const count = getAllSelectedQuestions().length;
+  const btn = document.getElementById('startBtn');
+  const note = document.getElementById('startNote');
+  btn.disabled = selectedModules.size === 0;
+  note.textContent = count > 0 ? `${count} question${count > 1 ? 's' : ''} from ${selectedModules.size} module${selectedModules.size > 1 ? 's' : ''}` : 'Select at least one module to begin';
+}
+
+function selectAll() { MODULES.forEach(m => selectedModules.add(m.id)); updateModuleCards(); }
+function selectNone() { selectedModules.clear(); updateModuleCards(); }
+
+function getAllSelectedQuestions() {
+  return ALL_QUESTIONS.filter(q => selectedModules.has(q.m));
+}
+
+// ═══════════════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════════════
+function startQuiz() {
+  if (selectedModules.size === 0) return;
+  const pool = getAllSelectedQuestions();
+  quizQuestions = shuffle([...pool]);
+  currentIdx = 0; score = 0;
+  bestStreak = 0; currentStreak = 0;
+  moduleScores = {};
+  MODULES.forEach(m => moduleScores[m.id] = { correct: 0, total: 0 });
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[currentIdx];
+  answered = false;
+
+  const mod = MODULES.find(m => m.id === q.m);
+  document.getElementById('quizModuleTag').textContent = `Module ${q.m}`;
+  document.getElementById('quizModuleTag').style.background = hexToRgba(mod.color, .12);
+  document.getElementById('quizModuleTag').style.color = mod.color;
+  document.getElementById('quizModuleTag').style.borderColor = hexToRgba(mod.color, .25);
+
+  document.getElementById('qNum').textContent = currentIdx + 1;
+  document.getElementById('qTotal').textContent = quizQuestions.length;
+  document.getElementById('scorePill').textContent = `${score} / ${currentIdx}`;
+  document.getElementById('progressFill').style.width = `${(currentIdx / quizQuestions.length) * 100}%`;
+
+  document.getElementById('qText').textContent = q.q;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.innerHTML = `<div class="option-letter">${letters[i]}</div><div class="option-text">${opt}</div>`;
+    el.addEventListener('click', () => selectAnswer(i, el));
+    list.appendChild(el);
+  });
+
+  const exp = document.getElementById('explanation');
+  exp.className = 'explanation';
+  exp.innerHTML = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'btn-next';
+  nextBtn.textContent = currentIdx + 1 < quizQuestions.length ? 'Next Question →' : 'See Results →';
+
+  document.getElementById('questionCard').style.animation = 'none';
+  requestAnimationFrame(() => {
+    document.getElementById('questionCard').style.animation = 'fadeUp .35s ease both';
+  });
+}
+
+function selectAnswer(idx, el) {
+  if (answered) return;
+  answered = true;
+  const q = quizQuestions[currentIdx];
+  const isCorrect = idx === q.ans;
+
+  if (!moduleScores[q.m]) moduleScores[q.m] = { correct: 0, total: 0 };
+  moduleScores[q.m].total++;
+
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+
+  if (isCorrect) {
+    el.classList.add('correct', 'pop');
+    score++;
+    currentStreak++;
+    if (currentStreak > bestStreak) bestStreak = currentStreak;
+    moduleScores[q.m].correct++;
+  } else {
+    el.classList.add('wrong');
+    opts[q.ans].classList.add('show-correct', 'pop');
+    currentStreak = 0;
+  }
+
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = (isCorrect ? '✓ Correct! ' : '✗ Not quite. ') + q.exp;
+  exp.className = `explanation ${isCorrect ? '' : 'wrong-exp'} visible`;
+
+  document.getElementById('scorePill').textContent = `${score} / ${currentIdx + 1}`;
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= quizQuestions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════════
+function showResults() {
+  showScreen('results');
+  const total = quizQuestions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('gradePct').textContent = pct + '%';
+
+  const msgs = [
+    [90, "🔥 Outstanding!", "You understand SE2 at a deep level. Very few concepts can trip you up."],
+    [75, "💪 Strong Performance", "You've got a solid grasp. Review the modules where you dropped points."],
+    [60, "📚 Getting There", "You understand the basics. Focus on the modules below 60% — those are your gaps."],
+    [0, "🌱 Keep Studying", "Don't worry — every question you got wrong is a chance to build real understanding. Review the explanations and try again."],
+  ];
+  const [, title, sub] = msgs.find(([min]) => pct >= min);
+  document.getElementById('gradeLabel').textContent = getGradeLetter(pct);
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsSub').textContent = sub;
+
+  const ring = document.getElementById('ringFill');
+  const circumference = 264;
+  ring.style.stroke = pct >= 75 ? 'var(--green)' : pct >= 60 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('gradePct').style.color = pct >= 75 ? 'var(--green)' : pct >= 60 ? 'var(--gold)' : 'var(--red)';
+  setTimeout(() => {
+    ring.style.strokeDashoffset = circumference - (circumference * pct / 100);
+  }, 100);
+
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = total - score;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statStreak').textContent = bestStreak;
+
+  // Breakdown
+  const bList = document.getElementById('breakdownList');
+  bList.innerHTML = '';
+  const testedModules = [...selectedModules].filter(id => moduleScores[id] && moduleScores[id].total > 0);
+  testedModules.forEach(id => {
+    const mod = MODULES.find(m => m.id === id);
+    const ms = moduleScores[id] || { correct: 0, total: 0 };
+    const mpct = ms.total > 0 ? Math.round((ms.correct / ms.total) * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    row.innerHTML = `
+      <div class="breakdown-mod">M${id}</div>
+      <div class="breakdown-name">${mod.name}</div>
+      <div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:0%;background:${mod.color}" data-w="${mpct}"></div></div>
+      <div class="breakdown-score" style="color:${mpct>=75?'var(--green)':mpct>=60?'var(--gold)':'var(--red)'}">${ms.correct}/${ms.total}</div>
+    `;
+    bList.appendChild(row);
+    setTimeout(() => {
+      row.querySelector('.breakdown-bar-fill').style.width = mpct + '%';
+    }, 200);
+  });
+}
+
+function getGradeLetter(pct) {
+  if (pct >= 90) return 'A+';
+  if (pct >= 85) return 'A';
+  if (pct >= 80) return 'A−';
+  if (pct >= 75) return 'B+';
+  if (pct >= 70) return 'B';
+  if (pct >= 65) return 'B−';
+  if (pct >= 60) return 'C';
+  if (pct >= 50) return 'D';
+  return 'F';
+}
+
+function retakeQuiz() {
+  shuffle(quizQuestions);
+  currentIdx = 0; score = 0;
+  bestStreak = 0; currentStreak = 0;
+  MODULES.forEach(m => moduleScores[m.id] = { correct: 0, total: 0 });
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function backToMenu() {
+  showScreen('landing');
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3), 16);
+  const g = parseInt(hex.slice(3,5), 16);
+  const b = parseInt(hex.slice(5,7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+initLanding();
+</script>
+</body>
+</html>
